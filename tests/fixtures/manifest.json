@@ -1,0 +1,259 @@
+{
+  "category_page": {
+    "file": "pages/category_page.html",
+    "kind": "category",
+    "source": "common_crawl",
+    "url": "https://www.diy.com/heating-plumbing-cooling/air-treatment/cooling.cat",
+    "captured_at": "2026-11-08T01:47:24Z",
+    "sha256": "a63f6be29a927b74054b09b0535e0d426c6a3c66e61ea7984fce54e29e3f8750",
+    "cc": {
+      "crawl": "CC-MAIN-2026-47",
+      "filename": "crawl-data/CC-MAIN-2026-47/segments/1793958567173.51/warc/CC-MAIN-20261108010334-20261108040334-00002.warc.gz",
+      "offset": 658764797,
+      "length": 282840
+    },
+    "notes": "Category (product listing) page with product tiles and a next-page link."
+  },
+  "pdp_aggregateoffer_synthetic": {
+    "file": "pages/pdp_aggregateoffer_synthetic.html",
+    "kind": "pdp",
+    "source": "synthetic",
+    "url": "https://www.diy.com/departments/christmas-decorations-festive-hanging-ornaments-diy-project-plastic-100-x-1-x-104-cm-designed-for-christmas-decorating/5093300964863_BQ.prd",
+    "captured_at": null,
+    "sha256": "43ae054fd2f0522bc62f340ec382ac49dd5132290f3a1d4756f7c217a37a3c8e",
+    "cc": null,
+    "notes": "SYNTHETIC. Product JSON-LD with an AggregateOffer (lowPrice 15.71, highPrice 15.74) listing both marketplace sellers; built from sample_product_live.json. Keeps the live material inconsistency (title says Plastic, material says Organza)."
+  },
+  "pdp_discounted": {
+    "file": "pages/pdp_discounted.html",
+    "kind": "pdp",
+    "source": "common_crawl",
+    "url": "https://www.diy.com/departments/1-2m-grey-pine-raised-trough-planter/5061011515438_BQ.prd",
+    "captured_at": "2026-11-07T05:30:10Z",
+    "sha256": "80fd9de2bed0c5f70f82edd3e7e741f644fe035bb1d167e03c92006a80bc9eff",
+    "cc": {
+      "crawl": "CC-MAIN-2026-47",
+      "filename": "crawl-data/CC-MAIN-2026-47/segments/1793958566979.32/warc/CC-MAIN-20261107033720-20261107063720-00986.warc.gz",
+      "offset": 683038629,
+      "length": 132256
+    },
+    "notes": "Marketplace PDP on discount: hydration offer has price 72.99, originPrice 97.99; the wasPrice key is present but carries no value (the discount is expressed via originPrice). Discounted first-party PDPs seen in category tiles (EANs 5016368021996, 5031470285708, 5063536223188) were not in the CC index."
+  },
+  "pdp_first_party": {
+    "file": "pages/pdp_first_party.html",
+    "kind": "pdp",
+    "source": "common_crawl",
+    "url": "https://www.diy.com/departments/-brushed-brass-effect-brass-click-clack-slotted-waste-overflow-dia-66mm/5054913555671_BQ.prd",
+    "captured_at": "2026-11-13T20:44:26Z",
+    "sha256": "fc32204aa39d9d315ec67c0bec8ac0856d3832dd1adc07bd387371d6688a1cd3",
+    "cc": {
+      "crawl": "CC-MAIN-2026-47",
+      "filename": "crawl-data/CC-MAIN-2026-47/segments/1793958567839.88/warc/CC-MAIN-20261113193015-20261113223015-00814.warc.gz",
+      "offset": 642822796,
+      "length": 135950
+    },
+    "notes": "Moved from tests/fixtures/evidence/sample_product_cc.html; provenance from sample_product_cc.source.json. First-party B&Q offer."
+  },
+  "pdp_live_aggregateoffer_multi_seller": {
+    "file": "pages/pdp_live_aggregateoffer_multi_seller.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/muriva-perico-stone-wallpaper-for-living-room-bedroom-fireplace-textured-finish-pattern-multi/5060802626162_BQ.prd",
+    "captured_at": "2026-12-12T17:25:03Z",
+    "sha256": "256a6bf524de51e7a25ed1029331f70bf656cf215bc85081d1b48c0a40373bdd",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:33bf2151-5673-4b5f-888f-0093b20fb6ea>"
+    },
+    "notes": "JSON-LD AggregateOffer: 4 marketplace sellers x 3 channels = 12 offers; lowPrice 12.85 belongs to one seller only and must never be used as a seller price."
+  },
+  "pdp_live_basket_promotion": {
+    "file": "pages/pdp_live_basket_promotion.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/tydeman-matt-pebble-shaker-70-30-larder-cabinet-door-w-500mm-h-1287mm-t-20mm/5063022520395_BQ.prd",
+    "captured_at": "2026-12-12T17:02:41Z",
+    "sha256": "fc039ff6cddbec6402c77f89150c81799794957b9402a1a1424f9bda765b88a0",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:9b789998-3a7a-4d1b-8a53-76a966e82241>"
+    },
+    "notes": "First-party with basket-level promotion text 'Spend more, save more...'."
+  },
+  "pdp_live_first_party": {
+    "file": "pages/pdp_live_first_party.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/goodhome-dizel-brushed-grey-nickel-effect-straight-lever-on-rose-door-handle-l-121-5mm-pair/5063022836243_BQ.prd",
+    "captured_at": "2026-12-12T16:38:46Z",
+    "sha256": "aa1d8add30a7de8898001a914af6e0f67d9cae5969b9efbaa99215ac500406ca",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:259bbdf0-530a-4db5-b0af-7d2e132d64c2>"
+    },
+    "notes": "First-party B&Q (GoodHome): no hydration offers, price in pricing.currentPrice; JSON-LD offers carry no seller; merchandisingTag 'New'."
+  },
+  "pdp_live_first_party_was_price": {
+    "file": "pages/pdp_live_first_party_was_price.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/frogtape-multi-24mm-x-41-1m-twin-pack/0040074026483_BQ.prd",
+    "captured_at": "2026-12-12T17:25:50Z",
+    "sha256": "e879f5f86b5b0f27f945d0e71fdd7269598f35a69e24ddbb2e667af9b8dca437",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:a8a4f679-7721-4e2b-b18e-bc119a05ba5d>"
+    },
+    "notes": "First-party with pricing.wasPrice 8.74, currentPrice 6, saving 2.74."
+  },
+  "pdp_live_id_not_gtin": {
+    "file": "pages/pdp_live_id_not_gtin.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/brown-felt-polyester-pes-polypropylene-pp-steel-nail-in-glide-dia-30mm-pack-of-4/1725375_BQ.prd",
+    "captured_at": "2026-12-12T17:25:41Z",
+    "sha256": "c914c23c1cfd1ab682da871b2fa362c4a20c6c32f1dd479794001e9b8bb9a24e",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:871f27f0-a98d-4981-9fea-be3d3881c0eb>"
+    },
+    "notes": "URL product id 1725375 is an internal id; gtin13 is 3663602992271. Product key must be the URL id."
+  },
+  "pdp_live_invalid_gtin": {
+    "file": "pages/pdp_live_invalid_gtin.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/18mm-marine-plywood-essgee-sg-1220mm-x-610mm-pack-of-64-/5056600310621_BQ.prd",
+    "captured_at": "2026-12-12T17:02:49Z",
+    "sha256": "74779c21865fb94d0753cd6929cd46cd71b0aebd38c444299c2d549b6a697ebf",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:ee3ab2f4-1c32-44dd-bde8-a836e3b04d4d>"
+    },
+    "notes": "gtin13 5056600310621 fails the GS1 check digit (site data error)."
+  },
+  "pdp_live_mp_discount_active": {
+    "file": "pages/pdp_live_mp_discount_active.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/white-heart-floating-wall-shelf-with-hooks-display-storage/8581746832947_BQ.prd",
+    "captured_at": "2026-12-12T16:39:08Z",
+    "sha256": "4f188de64505a5b106759271e9cd05c9ffe11d823a6377f90a7a2644c395fc7d",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:515a05a1-5403-4b3d-b3c4-663b7823ac65>"
+    },
+    "notes": "Marketplace offer with an active discount window: price 18.99, originPrice 19.99, discountPrice 18.99 (8-15 Dec)."
+  },
+  "pdp_live_mp_discount_expired": {
+    "file": "pages/pdp_live_mp_discount_expired.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/grandeco-boutique-amber-art-deco-geo-luxury-weight-embossed-wallpaper-sage-green/5411012532888_BQ.prd",
+    "captured_at": "2026-12-12T16:38:39Z",
+    "sha256": "25f24571119a1719c401ca84ec6b97132d0e45e5b74706917bf67af156b18b9f",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:9938ba6e-3e56-4789-9799-9ccb9a298f93>"
+    },
+    "notes": "Marketplace offer whose discountPrice 26 ended 24 Sep; live price 32 = originPrice. Must NOT be reported as a sale."
+  },
+  "pdp_live_mp_was_price": {
+    "file": "pages/pdp_live_mp_was_price.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/karave-tall-media-storage-tower-640-disc-capacity-natural-wood-finish/5056880251440_BQ.prd",
+    "captured_at": "2026-12-12T17:24:46Z",
+    "sha256": "f57b48dd614e0956f151f857645d67776ed2a4bb1b267eb9b32f9763b52adceb",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:33f7b793-2c74-4ac9-af32-7e6f08d9905b>"
+    },
+    "notes": "Marketplace offer with active discount and wasPrice/wasWasPrice (120.95; origin 139.99; was 122.27; wasWas 124.74)."
+  },
+  "pdp_live_sold_out": {
+    "file": "pages/pdp_live_sold_out.html.gz",
+    "kind": "pdp",
+    "source": "live_profile",
+    "url": "https://www.diy.com/departments/janlemny-chrome-commercial-single-handle-kitchen-sink-tap-with-pull-down-sprayer-spring-360-swivel-mixer-2-spray-modes/5061114260723_BQ.prd",
+    "captured_at": "2026-12-12T17:24:37Z",
+    "sha256": "b726da12cfce3944e689210d7e93bb0c3d7c6b533f969242394b80b873059057",
+    "cc": null,
+    "http_status": 200,
+    "warc": {
+      "file": "data/raw/live-profile/pages.warc.gz",
+      "record_id": "<urn:uuid:0cc0d9e0-b5e2-4672-9859-856933759e87>"
+    },
+    "notes": "Single JSON-LD Offer with availability SoldOut and no price or seller."
+  },
+  "pdp_marketplace": {
+    "file": "pages/pdp_marketplace.html",
+    "kind": "pdp",
+    "source": "common_crawl",
+    "url": "https://www.diy.com/departments/-grey-160l-outsunny-outdoor-tumbling-compost-bin-with-dual-chamber/5056534528546_BQ.prd",
+    "captured_at": "2026-11-18T21:11:19Z",
+    "sha256": "bda4424eeafe9851d1d0f01a3fcd4ecff4bb7192f67faedd24eff2def852c1bd",
+    "cc": {
+      "crawl": "CC-MAIN-2026-47",
+      "filename": "crawl-data/CC-MAIN-2026-47/segments/1793958864361.99/warc/CC-MAIN-20261118194114-20261118224114-00467.warc.gz",
+      "offset": 624744744,
+      "length": 139983
+    },
+    "notes": "Marketplace (third-party seller) PDP."
+  },
+  "refusal_200_challenge": {
+    "file": "pages/refusal_200_challenge.html",
+    "kind": "refusal",
+    "source": "synthetic",
+    "url": null,
+    "captured_at": null,
+    "sha256": "213c45761827d72b0c2fe14a3070c6a4a6c38f598b3b264bcc7072036331e89f",
+    "cc": null,
+    "notes": "SYNTHETIC. 'Verify you are human' challenge page served with HTTP 200; contains no Product JSON-LD.",
+    "http_status": 200
+  },
+  "refusal_503_maintenance": {
+    "file": "pages/refusal_503_maintenance.html",
+    "kind": "refusal",
+    "source": "synthetic",
+    "url": null,
+    "captured_at": null,
+    "sha256": "ea19d082ab2be94a8757ae9e949b1b48b1b83e251eac284c29f2d02fffe1295c",
+    "cc": null,
+    "notes": "SYNTHETIC. CloudFront-style 503 maintenance/error page; serve with http_status 503.",
+    "http_status": 503
+  },
+  "robots_txt": {
+    "file": "pages/robots_txt.txt",
+    "kind": "robots",
+    "source": "common_crawl",
+    "url": "https://www.diy.com/robots.txt",
+    "captured_at": "2026-11-07T18:59:21Z",
+    "sha256": "d4c6240969ba20c3241748ef917ece06aca1f5633b87d0508cad68c08a81f5d5",
+    "cc": {
+      "crawl": "CC-MAIN-2026-47",
+      "filename": "crawl-data/CC-MAIN-2026-47/segments/1793958567133.5/robotstxt/CC-MAIN-20261107185620-20261107215620-00746.warc.gz",
+      "offset": 1150758,
+      "length": 1204
+    },
+    "notes": "www.diy.com robots.txt as captured by Common Crawl."
+  }
+}

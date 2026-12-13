@@ -1,0 +1,248 @@
+{
+  "run": {
+    "id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+    "retailer_id": 1,
+    "scope": [
+      "https://www.diy.com/electrical-security/security-safety/alarms.cat",
+      "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat",
+      "https://www.diy.com/electrical-security/security-safety/security-cameras.cat"
+    ],
+    "source": "replay",
+    "warc_path": "data\\raw\\live-2500\\pages.warc.gz",
+    "parser_version": "bqscraper-0.1.0",
+    "status": "published",
+    "baseline_run_id": "c318a518-8e8f-4bfe-838f-a95e9bd671b2",
+    "started_at": "2026-12-13 19:33:14.949284+00:00",
+    "finished_at": "2026-12-13 19:38:29.927072+00:00",
+    "published_at": "2026-12-13 19:38:29.933008+00:00",
+    "error": null
+  },
+  "categories": [
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "url": "https://www.diy.com/electrical-security/security-safety/alarms.cat",
+      "name": "alarms",
+      "advertised_total": 516,
+      "discovered": 515,
+      "pages": 11,
+      "complete": true,
+      "stop_reason": "last_page"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "url": "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat",
+      "name": "security-camera-accessories",
+      "advertised_total": 1200,
+      "discovered": 1192,
+      "pages": 25,
+      "complete": true,
+      "stop_reason": "last_page"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "url": "https://www.diy.com/electrical-security/security-safety/security-cameras.cat",
+      "name": "security-cameras",
+      "advertised_total": 802,
+      "discovered": 802,
+      "pages": 17,
+      "complete": true,
+      "stop_reason": "last_page"
+    }
+  ],
+  "checks": [
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "change_sanity",
+      "blocking": false,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "30",
+      "details": {
+        "gone_pct": 0.0,
+        "price_changed_pct": 0.0
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "completeness",
+      "blocking": true,
+      "status": "passed",
+      "metric": "100",
+      "threshold": "99",
+      "details": {
+        "incomplete": []
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "discovery",
+      "blocking": true,
+      "status": "passed",
+      "metric": "99.64",
+      "threshold": "98",
+      "details": {
+        "problems": {}
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "field_fill",
+      "blocking": true,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "fill_pct": {
+          "image_url": 100.0,
+          "category_path": 100.0
+        }
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "fill_drift",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "10",
+      "details": {
+        "drift_pp": {
+          "ean": 0.0,
+          "name": 0.0,
+          "brand": 0.0,
+          "price": 0.0,
+          "image_url": 0.0,
+          "was_price": 0.0,
+          "category_path": 0.0
+        }
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "observation_coverage",
+      "blocking": true,
+      "status": "passed",
+      "metric": "100",
+      "threshold": "97",
+      "details": {
+        "outcomes": {
+          "ok": 2509
+        }
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "offer_uniqueness",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "0",
+      "details": {
+        "duplicated": []
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "plausibility",
+      "blocking": false,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "1",
+      "details": {
+        "flagged": [],
+        "reasons": {}
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "price_display",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "1",
+      "details": {
+        "mismatched": []
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "source_consistency",
+      "blocking": false,
+      "status": "warning",
+      "metric": "17",
+      "threshold": null,
+      "details": {
+        "fields": {
+          "name": 11,
+          "was_price": 6
+        },
+        "flagged": [
+          "0722831540479",
+          "0816317006044",
+          "0840080519968",
+          "0840080547244",
+          "0840080575445",
+          "0840268988777",
+          "0840414614086",
+          "0840414652200",
+          "0840414656703",
+          "4897098688113",
+          "5011802425859",
+          "5056888988089",
+          "5056888991515",
+          "5060342809148",
+          "5061104967779",
+          "5061134113542",
+          "5063022588050"
+        ]
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "type_format",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "1",
+      "details": {
+        "invalid": []
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    },
+    {
+      "run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+      "layer": "rule",
+      "name": "volume_drift",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "20",
+      "details": {
+        "products": 2509,
+        "baseline_products": 2509
+      },
+      "checked_at": "2026-12-13 19:38:29.933008+00:00"
+    }
+  ]
+}

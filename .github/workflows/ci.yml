@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: bqscraper
+          POSTGRES_PASSWORD: bq
+          POSTGRES_USER: bq
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bq -d bqscraper"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://bq:bq@localhost:5432/bqscraper
+      CONTAINER_DATABASE_URL: postgresql://bq:bq@db:5432/bqscraper
+      POSTGRES_DB: bqscraper
+      POSTGRES_PASSWORD: bq
+      POSTGRES_USER: bq
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+          version: 0.13.15
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python -m mypy
+      - run: uv run pytest
+      - run: docker compose build scraper
+      - run: docker compose run --rm scraper --help

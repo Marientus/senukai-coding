@@ -1,0 +1,18 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Runtime data (only curated, published run exports are versioned; add new ones with git add -f)
+data/raw/
+data/runs/*
+backups/
+
+# Employer brief is not published
+*.pdf

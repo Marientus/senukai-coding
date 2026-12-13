@@ -1,0 +1,28 @@
+{
+  "source_url": "https://www.diy.com/departments/christmas-decorations-festive-hanging-ornaments-diy-project-plastic-100-x-1-x-104-cm-designed-for-christmas-decorating/5093300964863_BQ.prd",
+  "retrieved_on": "2026-12-12",
+  "source": "Live page opened in VS Code integrated browser; selected facts extracted from Product JSON-LD using Playwright",
+  "gtin13": "5093300964863",
+  "category": "Christmas hanging decorations",
+  "currency": "GBP",
+  "home_delivery_offers": [
+    {
+      "seller": "TRADINGASBLUEOCEAN LTD",
+      "price": "15.74",
+      "availability": "https://schema.org/InStock"
+    },
+    {
+      "seller": "Oak & Plenty",
+      "price": "15.71",
+      "availability": "https://schema.org/InStock"
+    }
+  ],
+  "data_quality_findings": [
+    {
+      "field": "material",
+      "title_and_description_value": "Plastic",
+      "structured_material_value": "Organza",
+      "resolution": "Unresolved source inconsistency; neither value selected as authoritative."
+    }
+  ]
+}

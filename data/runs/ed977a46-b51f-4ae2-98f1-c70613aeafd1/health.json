@@ -1,0 +1,748 @@
+{
+  "run": {
+    "id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+    "retailer_id": 1,
+    "scope": [
+      "https://www.diy.com/electrical-security/security-safety/alarms.cat",
+      "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat",
+      "https://www.diy.com/electrical-security/security-safety/security-cameras.cat"
+    ],
+    "source": "replay",
+    "warc_path": "data\\raw\\live-2500\\pages.warc.gz",
+    "parser_version": "bqscraper-0.2.0",
+    "status": "published",
+    "baseline_run_id": "d619dbbd-c478-4a9c-9ec3-759fcb0068dc",
+    "started_at": "2026-12-13 20:19:49.152711+00:00",
+    "finished_at": "2026-12-13 20:25:08.453462+00:00",
+    "published_at": "2026-12-13 20:26:12.620775+00:00",
+    "error": null
+  },
+  "categories": [
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "url": "https://www.diy.com/electrical-security/security-safety/alarms.cat",
+      "name": "alarms",
+      "advertised_total": 516,
+      "discovered": 515,
+      "pages": 11,
+      "complete": true,
+      "stop_reason": "last_page",
+      "repeated": 4
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "url": "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat",
+      "name": "security-camera-accessories",
+      "advertised_total": 1200,
+      "discovered": 1192,
+      "pages": 25,
+      "complete": true,
+      "stop_reason": "last_page",
+      "repeated": 15
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "url": "https://www.diy.com/electrical-security/security-safety/security-cameras.cat",
+      "name": "security-cameras",
+      "advertised_total": 802,
+      "discovered": 802,
+      "pages": 17,
+      "complete": true,
+      "stop_reason": "last_page",
+      "repeated": 3
+    }
+  ],
+  "checks": [
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "change_sanity",
+      "blocking": false,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "30",
+      "details": {
+        "gone_pct": 0.0,
+        "price_changed_pct": 0.0
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "completeness",
+      "blocking": true,
+      "status": "passed",
+      "metric": "100",
+      "threshold": "99",
+      "details": {
+        "incomplete": []
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "discovery",
+      "blocking": true,
+      "status": "passed",
+      "metric": "99.64",
+      "threshold": "98",
+      "details": {
+        "problems": {}
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "field_fill",
+      "blocking": true,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "fill_pct": {
+          "image_url": 100.0,
+          "category_path": 100.0
+        }
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "fill_drift",
+      "blocking": true,
+      "status": "failed",
+      "metric": "12.31",
+      "threshold": "10",
+      "details": {
+        "accepted": true,
+        "drift_pp": {
+          "ean": 0.0,
+          "name": 0.0,
+          "brand": 0.0,
+          "price": 0.0,
+          "image_url": 0.0,
+          "was_price": -12.31,
+          "category_path": 0.0
+        }
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "observation_coverage",
+      "blocking": true,
+      "status": "passed",
+      "metric": "100",
+      "threshold": "97",
+      "details": {
+        "outcomes": {
+          "ok": 2509
+        }
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "offer_uniqueness",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "0",
+      "details": {
+        "duplicated": []
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "plausibility",
+      "blocking": false,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "1",
+      "details": {
+        "flagged": [],
+        "reasons": {}
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "price_display",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "1",
+      "details": {
+        "mismatched": []
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "source_consistency",
+      "blocking": false,
+      "status": "passed",
+      "metric": "0",
+      "threshold": null,
+      "details": {
+        "fields": {},
+        "flagged": []
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "source_drift",
+      "blocking": false,
+      "status": "warning",
+      "metric": "12.31",
+      "threshold": "5",
+      "details": {
+        "source_pp": {
+          "ean": {},
+          "name": {},
+          "brand": {},
+          "price": {},
+          "image_url": {},
+          "was_price": {
+            "None": 12.31,
+            "hydration": -12.31
+          },
+          "category_path": {}
+        }
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "type_format",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "1",
+      "details": {
+        "invalid": []
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "rule",
+      "name": "volume_drift",
+      "blocking": true,
+      "status": "passed",
+      "metric": "0",
+      "threshold": "20",
+      "details": {
+        "products": 2509,
+        "baseline_products": 2509
+      },
+      "checked_at": "2026-12-13 20:26:12.620775+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:0646414343769",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "brand",
+          "quote": "Brand | Reolink",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Reolink"
+        },
+        "title_attributes": {
+          "brand": "Reolink"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:0722831539470",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "brand",
+          "quote": "Brand | Swann",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Swann"
+        },
+        "title_attributes": {
+          "size": "30m/100ft",
+          "brand": "Swann",
+          "model_number": "SWNHD-30MCAT5E-GL"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:1234550001894",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "model_number",
+          "quote": "Model name/number | Not specified",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Not specified"
+        },
+        "title_attributes": {},
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:14340167",
+      "blocking": false,
+      "status": "warning",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "eufy C220 2K Pan-Tilt Smart Indoor Camera 3 Pack",
+          "source": null,
+          "verdict": "mismatch",
+          "parsed_value": null
+        },
+        "title_attributes": {
+          "brand": "eufy",
+          "model_number": "C220",
+          "pack_quantity": "3 Pack"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:14340341",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "price",
+          "quote": "\u00a3519",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "519.00"
+        },
+        "title_attributes": {
+          "brand": "Insta360",
+          "model_number": "X5"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:14345612",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "brand",
+          "quote": "Brand | Swann",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Swann"
+        },
+        "title_attributes": {
+          "brand": "Swann"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5016211425964",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "brand",
+          "quote": "Brand | Deta",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Deta"
+        },
+        "title_attributes": {
+          "brand": "Deta",
+          "model_number": "1166"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5055538110245",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {},
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5055538126352",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {
+          "size": "3m"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5055538133367",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {
+          "size": "1m"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5055538140730",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {
+          "size": "3m"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5055538150562",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {
+          "size": "2m"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5055538185762",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {
+          "size": "0.16m"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5056479046747",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {
+          "size": "80m"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5056947629427",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Pack quantity | 1",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "1"
+        },
+        "title_attributes": {},
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5060704190983",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "model_number",
+          "quote": "Model name/number | Hey! 202",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Hey! 202"
+        },
+        "title_attributes": {
+          "brand": "HEY"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:5060974078134",
+      "blocking": false,
+      "status": "warning",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "model_number",
+          "quote": "Amalock Pan Tilt Security Camera WiFi Auto Tracking Wireless CAM300-AT",
+          "source": null,
+          "verdict": "mismatch",
+          "parsed_value": null
+        },
+        "title_attributes": {
+          "brand": "Amalock",
+          "model_number": "CAM300-AT"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:6976391038271",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "model_number",
+          "quote": "Model name/number | Cell PT Lite Kit",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Cell PT Lite Kit"
+        },
+        "title_attributes": {
+          "brand": "Imou"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:79246962",
+      "blocking": false,
+      "status": "warning",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "pack_quantity",
+          "quote": "Ring Battery Stick Up Cam 3 Pack",
+          "source": "jsonld",
+          "verdict": "mismatch",
+          "parsed_value": "1"
+        },
+        "pack_conflict": {
+          "spec": "1",
+          "title": "3 Pack"
+        },
+        "title_attributes": {
+          "brand": "Ring",
+          "pack_quantity": "3 Pack"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title:79248508",
+      "blocking": false,
+      "status": "passed",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "page_check": {
+          "field": "brand",
+          "quote": "Brand | Kidde",
+          "source": "jsonld",
+          "verdict": "match",
+          "parsed_value": "Kidde"
+        },
+        "title_attributes": {
+          "brand": "Kidde"
+        },
+        "rejected_title_attributes": {}
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    },
+    {
+      "run_id": "ed977a46-b51f-4ae2-98f1-c70613aeafd1",
+      "layer": "llm",
+      "name": "title_extraction",
+      "blocking": false,
+      "status": "warning",
+      "metric": null,
+      "threshold": null,
+      "details": {
+        "items": 20,
+        "model": "gpt-6-luna",
+        "reason": null,
+        "status": "complete",
+        "page_checks": {
+          "match": 17,
+          "unclear": 0,
+          "mismatch": 3
+        },
+        "input_tokens": 7445,
+        "flagged_items": 10,
+        "output_tokens": 3519,
+        "pack_conflicts": 1,
+        "prompt_version": "llm-page-check-v1",
+        "rejected_values": 0
+      },
+      "checked_at": "2026-12-13 20:26:29.660122+00:00"
+    }
+  ]
+}
