@@ -1,0 +1,56 @@
+[project]
+name = "bqscraper"
+version = "0.1.0"
+description = "Production-style product scraper for diy.com (B&Q UK) with PostgreSQL history and data-health checks."
+authors = [
+    { name = "Marius Grybauskas", email = "marius.grybauskas@yahoo.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=2,<3",
+    "playwright>=1.66.0",
+    "protego>=0.7.0",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic>=2",
+    "scrapling[fetchers]==0.5.3",
+    "warcio>=1.8.2",
+]
+
+[project.scripts]
+bqscraper = "bqscraper.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+warn_unused_ignores = true
+warn_return_any = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+markers = [
+    "db: needs the Docker Postgres test database",
+    "pipeline: end-to-end pipeline test against fixtures",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+default-groups = ["dev"]

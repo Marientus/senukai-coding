@@ -1,0 +1,16 @@
+# Category queue for scripts/wap_loop.py, one bare https://www.diy.com/...cat URL per line.
+# The loop re-reads this file before every cycle: new lines join the back of the queue,
+# removed lines leave it. Taken from links on diy.com's own navigation pages (2026-12-13).
+https://www.diy.com/electrical-security/security-safety/security-cameras.cat
+https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat
+https://www.diy.com/electrical-security/security-safety/alarms.cat
+https://www.diy.com/electrical-security/security-safety/alarm-accessories.cat
+https://www.diy.com/electrical-security/security-safety/safes.cat
+https://www.diy.com/electrical-security/security-safety/fire-safety.cat
+https://www.diy.com/electrical-security/security-safety/key-storage/key-cabinets.cat
+https://www.diy.com/electrical-security/doorbells-intercoms/doorbells.cat
+https://www.diy.com/electrical-security/extension-leads-plugs-fuses-adaptors/extension-leads.cat
+https://www.diy.com/electrical-security/switches-sockets/switches.cat
+https://www.diy.com/electrical-security/switches-sockets/sockets.cat
+https://www.diy.com/heating-plumbing-cooling/central-heating/radiators.cat
+https://www.diy.com/kitchen/kitchen-taps.cat

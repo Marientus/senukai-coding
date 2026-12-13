@@ -1,0 +1,677 @@
+{
+  "crawl": {
+    "categories": [
+      {
+        "advertised_total": 516,
+        "discovered": 515,
+        "discovery_complete": true,
+        "fetch_failed": 0,
+        "fetched": 515,
+        "name": "Alarms",
+        "pages": 11,
+        "parse_failed": 0,
+        "parsed": 515,
+        "persisted": 515,
+        "rejected": 0,
+        "stop_reason": "advertised_total_reached",
+        "valid": 515
+      },
+      {
+        "advertised_total": 1200,
+        "discovered": 1192,
+        "discovery_complete": true,
+        "fetch_failed": 0,
+        "fetched": 1192,
+        "name": "Security Camera Accessories",
+        "pages": 25,
+        "parse_failed": 0,
+        "parsed": 1192,
+        "persisted": 1192,
+        "rejected": 0,
+        "stop_reason": "advertised_total_reached",
+        "valid": 1192
+      },
+      {
+        "advertised_total": 802,
+        "discovered": 802,
+        "discovery_complete": true,
+        "fetch_failed": 0,
+        "fetched": 802,
+        "name": "Security Cameras",
+        "pages": 17,
+        "parse_failed": 0,
+        "parsed": 802,
+        "persisted": 802,
+        "rejected": 0,
+        "stop_reason": "advertised_total_reached",
+        "valid": 802
+      }
+    ],
+    "category_count": 3,
+    "discovered": 2509,
+    "discovery_complete": true,
+    "fetch_failed": 0,
+    "fetched": 2509,
+    "pages": 53,
+    "parse_failed": 0,
+    "parsed": 2509,
+    "persisted": 2509,
+    "rejected": 0,
+    "valid": 2509
+  },
+  "gate": {
+    "checks": [
+      {
+        "blocking": true,
+        "details": {
+          "applicability": "not_applicable",
+          "reason": "no_comparable_baseline"
+        },
+        "metric": null,
+        "name": "baseline_integrity",
+        "status": "passed",
+        "threshold": null
+      },
+      {
+        "blocking": true,
+        "details": {
+          "applicability": "not_applicable",
+          "reason": "not_a_canary_run"
+        },
+        "metric": null,
+        "name": "canary_integrity",
+        "status": "passed",
+        "threshold": null
+      },
+      {
+        "blocking": true,
+        "details": {
+          "applicability": "not_applicable",
+          "reason": "no_comparable_baseline"
+        },
+        "metric": null,
+        "name": "change_sanity",
+        "status": "passed",
+        "threshold": "30"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "complete_products": 2505,
+          "discovered_products": 2505,
+          "missing_or_invalid": 0
+        },
+        "metric": "100.00",
+        "name": "completeness",
+        "status": "passed",
+        "threshold": "99"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "category_count": 3,
+          "failed_or_skipped_category_tasks": 0,
+          "incomplete_categories": []
+        },
+        "metric": "3",
+        "name": "discovery_complete",
+        "status": "passed",
+        "threshold": "3"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "discovered_pct_by_category": {
+            "https://www.diy.com/electrical-security/security-safety/alarms.cat": "99.81",
+            "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat": "99.33",
+            "https://www.diy.com/electrical-security/security-safety/security-cameras.cat": "100.00"
+          },
+          "maximum_pct": "102",
+          "minimum_pct": "98",
+          "out_of_range_categories": [],
+          "zero_advertised_total_with_discoveries": []
+        },
+        "metric": "0",
+        "name": "discovery_reconciliation",
+        "status": "passed",
+        "threshold": "0"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "failed_fields": [],
+          "fill_pct": {
+            "category_path": "100.00",
+            "image_url": "100.00"
+          },
+          "minimum_pct": {
+            "category_path": "50",
+            "image_url": "90"
+          }
+        },
+        "metric": "0",
+        "name": "field_fill",
+        "status": "passed",
+        "threshold": "0"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "applicability": "not_applicable",
+          "reason": "no_comparable_baseline"
+        },
+        "metric": null,
+        "name": "fill_rate_drift",
+        "status": "passed",
+        "threshold": "10"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "fetch_failed_by_category": {
+            "https://www.diy.com/electrical-security/security-safety/alarms.cat": 0,
+            "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat": 0,
+            "https://www.diy.com/electrical-security/security-safety/security-cameras.cat": 0
+          },
+          "persisted_pct_by_category": {
+            "https://www.diy.com/electrical-security/security-safety/alarms.cat": "100.00",
+            "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat": "100.00",
+            "https://www.diy.com/electrical-security/security-safety/security-cameras.cat": "100.00"
+          },
+          "rejected_by_category": {
+            "https://www.diy.com/electrical-security/security-safety/alarms.cat": 0,
+            "https://www.diy.com/electrical-security/security-safety/security-camera-accessories.cat": 0,
+            "https://www.diy.com/electrical-security/security-safety/security-cameras.cat": 0
+          }
+        },
+        "metric": "100.00",
+        "name": "observation_coverage",
+        "status": "passed",
+        "threshold": "97"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "affected_product_ids": [],
+          "duplicate_offer_keys": 0,
+          "product_identity_uniqueness": "enforced_by_database_constraint"
+        },
+        "metric": "0",
+        "name": "offer_uniqueness",
+        "status": "passed",
+        "threshold": "0"
+      },
+      {
+        "blocking": false,
+        "details": {
+          "anomalies": {
+            "discount_above_maximum": 0,
+            "invalid_name": 0,
+            "price_out_of_range": 0,
+            "was_price_not_above_price": 0
+          },
+          "anomalous_product_ids": [],
+          "anomalous_products": 0
+        },
+        "metric": "0",
+        "name": "plausibility",
+        "status": "passed",
+        "threshold": "1"
+      },
+      {
+        "blocking": false,
+        "details": {
+          "explicit_promotion_markers": 575,
+          "promo_unknown_pct": "77.08",
+          "promo_unknown_threshold_pct": "2",
+          "was_price_parsed": 382
+        },
+        "metric": "66.43",
+        "name": "promotion_quality",
+        "status": "warning",
+        "threshold": "95"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "discovered_products": 2509,
+          "healthy_products": 2505,
+          "policy": "healthy coverage uses the observation coverage minimum",
+          "quarantined_products": 4
+        },
+        "metric": "99.84",
+        "name": "record_quality",
+        "status": "passed",
+        "threshold": "97"
+      },
+      {
+        "blocking": false,
+        "details": {
+          "fallback_fields": 0,
+          "fallback_pct": "0",
+          "fallback_threshold_pct": "2",
+          "refusal_pct": "0",
+          "refused_products": 0,
+          "sourced_fields": 10826
+        },
+        "metric": "0",
+        "name": "scraper_health",
+        "status": "passed",
+        "threshold": "5"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "ean_is_optional": true,
+          "invalid_product_ids": [],
+          "invalid_products": 0
+        },
+        "metric": "0",
+        "name": "type_format",
+        "status": "passed",
+        "threshold": "1"
+      },
+      {
+        "blocking": true,
+        "details": {
+          "applicability": "not_applicable",
+          "reason": "no_comparable_baseline"
+        },
+        "metric": null,
+        "name": "volume_drift",
+        "status": "passed",
+        "threshold": "20"
+      }
+    ],
+    "execution_id": "81d811ab-dcf0-4c0f-9ff3-bb76de4a106f",
+    "required_checks": [
+      "completeness",
+      "field_fill",
+      "fill_rate_drift",
+      "type_format",
+      "plausibility",
+      "offer_uniqueness",
+      "discovery_complete",
+      "discovery_reconciliation",
+      "observation_coverage",
+      "baseline_integrity",
+      "volume_drift",
+      "promotion_quality",
+      "change_sanity",
+      "scraper_health",
+      "canary_integrity",
+      "record_quality"
+    ],
+    "status": "passed"
+  },
+  "llm": {
+    "batches": 2,
+    "display_status": "AUDITED",
+    "execution_id": "b7b2b546-3b22-4d17-8e8e-6dbc4b6912f5",
+    "execution_status": "passed",
+    "findings": [
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "001e1052-d431-4623-bf39-b54a3e4e1ccb",
+          "verdict": "ok"
+        },
+        "name": "product:001e1052-d431-4623-bf39-b54a3e4e1ccb",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "005bd99c-5f95-420c-b519-0bf30592a846",
+          "verdict": "ok"
+        },
+        "name": "product:005bd99c-5f95-420c-b519-0bf30592a846",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "006877ee-8c08-41fc-a3df-6744e0d38d80",
+          "verdict": "ok"
+        },
+        "name": "product:006877ee-8c08-41fc-a3df-6744e0d38d80",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "006b7507-85b9-4520-8b6a-989d38d8336c",
+          "verdict": "ok"
+        },
+        "name": "product:006b7507-85b9-4520-8b6a-989d38d8336c",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "009507d7-8609-41ba-aa70-de32391dbacf",
+          "verdict": "ok"
+        },
+        "name": "product:009507d7-8609-41ba-aa70-de32391dbacf",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "00a18b00-5305-45f0-bbf4-f8d43ab2eb5b",
+          "verdict": "ok"
+        },
+        "name": "product:00a18b00-5305-45f0-bbf4-f8d43ab2eb5b",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "00a76b81-3a7f-4307-b090-93934627ddcd",
+          "verdict": "ok"
+        },
+        "name": "product:00a76b81-3a7f-4307-b090-93934627ddcd",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "00eccfa5-5125-4f4f-9fa2-d85fc3fd4c50",
+          "verdict": "ok"
+        },
+        "name": "product:00eccfa5-5125-4f4f-9fa2-d85fc3fd4c50",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "0102c432-3618-4417-93ab-4a2a050ca61b",
+          "verdict": "ok"
+        },
+        "name": "product:0102c432-3618-4417-93ab-4a2a050ca61b",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "0109f8ea-36ea-4858-a8fb-23e9cc97d1dc",
+          "verdict": "ok"
+        },
+        "name": "product:0109f8ea-36ea-4858-a8fb-23e9cc97d1dc",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "011d0e3e-3f0d-4284-8471-5f77389d84b8",
+          "verdict": "ok"
+        },
+        "name": "product:011d0e3e-3f0d-4284-8471-5f77389d84b8",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "015caca7-a88e-423d-971f-b5a34549331c",
+          "verdict": "ok"
+        },
+        "name": "product:015caca7-a88e-423d-971f-b5a34549331c",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "016f3d72-21c9-4d9a-9151-b3aa5ee8b782",
+          "verdict": "ok"
+        },
+        "name": "product:016f3d72-21c9-4d9a-9151-b3aa5ee8b782",
+        "status": "passed"
+      },
+      {
+        "confidence": "0.8",
+        "details": {
+          "confidence": 0.8,
+          "evidence": [
+            {
+              "field": "was_price",
+              "quote": "38.99"
+            }
+          ],
+          "explanation": "The current price is lower than the previous price, indicating a potential inconsistency.",
+          "field": "was_price",
+          "issue_type": "was_price",
+          "product_id": "0178facd-5b00-4ebb-9bfd-35ddfafb5e79",
+          "verdict": "suspect"
+        },
+        "name": "product:0178facd-5b00-4ebb-9bfd-35ddfafb5e79",
+        "status": "warning"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "01a3f8ff-494f-4b22-a904-160d6c7c8417",
+          "verdict": "ok"
+        },
+        "name": "product:01a3f8ff-494f-4b22-a904-160d6c7c8417",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "01c286f3-74fd-4103-9039-91b24ea37871",
+          "verdict": "ok"
+        },
+        "name": "product:01c286f3-74fd-4103-9039-91b24ea37871",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "01d5aac0-4462-4004-b766-721917f60bb3",
+          "verdict": "ok"
+        },
+        "name": "product:01d5aac0-4462-4004-b766-721917f60bb3",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "023beaf8-5b0d-4a1d-8511-10a36084b743",
+          "verdict": "ok"
+        },
+        "name": "product:023beaf8-5b0d-4a1d-8511-10a36084b743",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "0251f83d-88a1-4c1b-9def-860e92661683",
+          "verdict": "ok"
+        },
+        "name": "product:0251f83d-88a1-4c1b-9def-860e92661683",
+        "status": "passed"
+      },
+      {
+        "confidence": "1.0",
+        "details": {
+          "confidence": 1.0,
+          "evidence": [],
+          "explanation": "No inconsistencies found.",
+          "field": null,
+          "issue_type": null,
+          "product_id": "02a74717-362c-4e9d-8e34-017560839507",
+          "verdict": "ok"
+        },
+        "name": "product:02a74717-362c-4e9d-8e34-017560839507",
+        "status": "passed"
+      },
+      {
+        "confidence": "0.75",
+        "details": {
+          "confidence": 0.75,
+          "evidence": [
+            {
+              "field": "price_max",
+              "quote": "2149.99"
+            },
+            {
+              "field": "price_median",
+              "quote": "27.31"
+            }
+          ],
+          "explanation": "The price distribution indicates extreme outliers with significant differences between the maximum prices and the median. This discrepancy could signal either errors in data input or unusual market activity. In particular, the product category with the highest maximum price of 2149.99 compared to its median price of 27.31 may suggest inconsistency or fraudulent listings.",
+          "issue_type": "Price Anomaly"
+        },
+        "name": "summary:1",
+        "status": "warning"
+      },
+      {
+        "confidence": "0.7",
+        "details": {
+          "confidence": 0.7,
+          "evidence": [
+            {
+              "field": "brand_fill_pct",
+              "quote": "31.65"
+            }
+          ],
+          "explanation": "With a brand fill percentage of 31.65%, it appears that over two-thirds of products lack identifiable brands. This could indicate a potential issue with product legitimacy or supplier reliability, which warrants further investigation into the source of these products.",
+          "issue_type": "Brand Representation Concern"
+        },
+        "name": "summary:2",
+        "status": "warning"
+      },
+      {
+        "confidence": "0.65",
+        "details": {
+          "confidence": 0.65,
+          "evidence": [
+            {
+              "field": "new_product_count",
+              "quote": "2509"
+            }
+          ],
+          "explanation": "The count of 2509 new products is significantly high and could suggest a strategic push for inventory expansion or possibly an influx of inadequate or low-quality items. It's essential to assess the credibility of these new entries and whether they're impacting the overall product quality.",
+          "issue_type": "High New Product Volume"
+        },
+        "name": "summary:3",
+        "status": "warning"
+      }
+    ],
+    "input_tokens": 2963,
+    "items": 20,
+    "model": "gpt-4o-mini",
+    "output_tokens": 1441,
+    "prompt_version": "llm-audit-v1",
+    "reason": null,
+    "refusals": 0,
+    "request_ids": [
+      "resp_0df8d83d9549a84c016b1eb24b8cfc87d2aaabcf0936b48662",
+      "resp_04b37988f3251822016b1eb258533887d281a92dfafd248bbc"
+    ],
+    "status": "complete"
+  },
+  "run": {
+    "baseline_run_id": null,
+    "collected_at": "2026-12-13T14:44:40.760269+00:00",
+    "date": "2026-12-13",
+    "decided_at": "2026-12-13T14:44:41.397257+00:00",
+    "id": "d80f00a2-110b-470d-908d-c885372d3293",
+    "kind": "manual",
+    "published_at": "2026-12-13T14:45:24.595087+00:00",
+    "retailer": "B&Q UK",
+    "started_at": "2026-12-13T14:37:18.216431+00:00",
+    "stats": {},
+    "status": "published"
+  }
+}

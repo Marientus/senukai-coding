@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.html -text
+*.json -text
+*.pdf binary
+tests/fixtures/pages/** -text

@@ -1,0 +1,22 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Runtime data (only curated, published run exports are versioned)
+data/raw/
+data/runs/*
+!data/runs/d80f00a2-110b-470d-908d-c885372d3293/
+backups/
+
+# Employer brief is not published
+*.pdf
+
+# Common Crawl download cache (scripts/fetch_cc_fixture.py)
+.cc_cache/
