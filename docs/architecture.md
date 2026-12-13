@@ -26,13 +26,28 @@ flowchart LR
 1. **Write.** Walk every listing page of a category, then capture every product page. Raw HTML
    is saved to a WARC file before anything is parsed, so any run can be re-parsed later without
    touching the site.
-2. **Audit.** Deterministic rules decide; the LLM only comments.
-   - Per product: required fields, formats, plausible values, unique offers. Failures are
-     quarantined individually instead of failing the whole run.
+2. **Audit.** Deterministic rules decide what can publish.
+   - Per product: required fields, formats, plausible values, unique offers, and agreement
+     between the parsed price and the price displayed on the page. Quarantine mode can hold
+     back individual failures rather than rejecting the whole run.
    - Per run: discovery complete, coverage, field fill, drift against the last published run.
+     The price-display check needs no baseline. Without quarantine mode, more than 1% of
+     products disagreeing with their displayed price blocks publication. With quarantine mode,
+     mismatched records are excluded and the healthy-coverage threshold applies.
+   - When comparable page sources are present, `source_consistency` reports disagreements in
+     title, brand, barcode, labelled model/MPN, pack quantity, and displayed was-price. It warns
+     rather than blocking; the retailer can legitimately format titles or show discounts
+     differently across page sources.
    - LLM: reviews a sample of 20 products and run statistics; every finding must quote the data.
      Suspicions the rules already disprove (a valid discount, "all new" on a first run) are
      recorded as passed with the override reason, not as warnings.
+     The same product response suggests brand, model number, size and pack quantity from the
+     title. Code accepts a value only if it is a whole-word span of the title and has the right
+     shape (a size has a unit, a pack has a count); rejected values are kept with the reason.
+     Suggestions live in the audit details, never in the scraped product version.
+   - On parser drift, `repair-parser` asks the LLM for a CSS selector and tests it on archived
+     pages. It returns candidate values for human review; it never edits parser code or publishes
+     model output.
 3. **Publish.** Only a run that passed the gate is published, in one transaction. Readers never
    see a half-written run; a rejected run stays staged for inspection.
 
@@ -54,7 +69,9 @@ A priceable product is healthy when it has the fields needed to compare prices: 
 price and currency, availability, seller, URL; and its values are valid (GBP, valid GTIN if
 present, diy.com URLs, unique offers). A confirmed sold-out product is also a complete availability
 observation when all captured offers are explicitly out of stock; its missing price and seller
-remain unknown. Brand and EAN are collected when the page has them but are not required.
+remain unknown. Brand, GTIN, and labelled model/MPN and pack quantity are optional. GTIN check
+digits and agreement within a B&Q page do not prove a cross-retailer match. Conflicting GTIN,
+model, MPN, or pack values are not exposed as normalized matching attributes.
 
 ## History
 

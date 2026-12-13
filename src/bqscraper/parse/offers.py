@@ -20,7 +20,7 @@ from bqscraper.models import (
 from bqscraper.parse.jsonld import JsonLdProduct
 from bqscraper.values import parse_money
 
-PRIMARY_OFFER_POLICY_VERSION = 1
+PRIMARY_OFFER_POLICY_VERSION = 2
 _CURRENCY = "GBP"
 
 
@@ -150,7 +150,7 @@ def normalize_offers(
                 )
             )
     normalized = tuple(sorted(offers, key=_offer_sort_key))
-    primary = _primary(normalized)
+    primary = _primary(normalized, hydration_seller)
     is_available = _is_available(normalized, state)
 
     if promo_label or any(offer.was_price is not None for offer in normalized):
@@ -334,9 +334,16 @@ def _is_available(offers: tuple[Offer, ...], state: Mapping[str, Any]) -> bool |
     return None
 
 
-def _primary(offers: tuple[Offer, ...]) -> Offer | None:
+def _primary(offers: tuple[Offer, ...], featured_seller: str | None) -> Offer | None:
     if not offers:
         return None
+    # The page's featured seller is the price a shopper sees; other sellers stay in `offers`.
+    featured = _identity_text(featured_seller)
+    if featured:
+        offers = (
+            tuple(offer for offer in offers if _identity_text(offer.seller_name) == featured)
+            or offers
+        )
     delivery = tuple(offer for offer in offers if offer.channel == Channel.home_delivery)
     available = tuple(
         offer

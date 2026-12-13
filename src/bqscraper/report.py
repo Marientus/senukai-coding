@@ -83,6 +83,17 @@ def export_published_run(
         llm = _load_llm_audit(connection, run_id)
         products = _load_products(connection, run_id)
 
+    if llm["status"] == "complete":
+        suggestions = {
+            entry["details"]["product_id"]: entry["details"]["title_suggestions"]
+            for entry in llm["findings"]
+            if entry["name"].startswith("product:") and "title_suggestions" in entry["details"]
+        }
+        for row in products:
+            product_id = str(row["product_id"])
+            if row["product"] is not None and product_id in suggestions:
+                row["llm_title_suggestions"] = suggestions[product_id]
+
     health = _build_health(run_id, run, categories, gate, llm)
     directory = Path(output_root) / str(run_id)
     paths = ExportPaths(

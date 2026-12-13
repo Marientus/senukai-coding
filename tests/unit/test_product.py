@@ -69,6 +69,25 @@ def test_assembles_identity_content_offers_and_source_metadata() -> None:
     assert record.promo_label == "New"
 
 
+def test_structured_price_that_differs_from_displayed_price_is_flagged() -> None:
+    page = load_fixture("pdp_live_first_party")
+    assert ("price", "price_display_mismatch") not in _issue_pairs(
+        parse_product(page, _url("pdp_live_first_party"), OBSERVED_AT)
+    )
+    displayed_elsewhere, count = re.subn(
+        rb"(<[^>]*data-testid=\"product-price\"[^>]*>).*?(</span\s*>)",
+        rb"\g<1>&#163;99.00\g<2>",
+        page,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    assert count == 1
+
+    record = parse_product(displayed_elsewhere, _url("pdp_live_first_party"), OBSERVED_AT)
+
+    assert record.price == Decimal("17")
+    assert ("price", "price_display_mismatch") in _issue_pairs(record)
+
+
 def test_product_id_prefers_request_url_then_falls_back_to_jsonld_url() -> None:
     page = load_fixture("pdp_live_id_not_gtin")
 
@@ -177,6 +196,96 @@ def test_malformed_hydration_is_reported_without_discarding_jsonld_product() -> 
     assert record.name is not None
     assert record.price == Decimal("17")
     assert ("hydration", "malformed_hydration") in _issue_pairs(record)
+
+
+@pytest.mark.parametrize(
+    ("replacement", "expected", "source", "expected_issues"),
+    [
+        (b"", "3663602992271", FieldSource.hydration, set()),
+        (b'"gtin14":"03663602992271",', "03663602992271", FieldSource.jsonld, set()),
+        (b'"gtin13":"5063022836243",', None, None, {"source_mismatch", "missing_field"}),
+    ],
+)
+def test_barcode_checks_hydration_without_treating_the_retailer_id_as_a_gtin(
+    replacement: bytes,
+    expected: str | None,
+    source: FieldSource | None,
+    expected_issues: set[str],
+) -> None:
+    fixture = "pdp_live_id_not_gtin"
+    page = load_fixture(fixture)
+    changed = page.replace(b'"gtin13":"3663602992271",', replacement, 1)
+    assert changed != page
+
+    record = parse_product(changed, _url(fixture), OBSERVED_AT)
+
+    assert record.retailer_product_id == "1725375"
+    assert record.ean == expected
+    assert record.field_sources.get("ean") == source
+    assert {code for field, code in _issue_pairs(record) if field == "ean"} == expected_issues
+
+
+@pytest.mark.parametrize(
+    ("jsonld_model", "expected_source"),
+    [
+        (b'"model":"101CP",', FieldSource.jsonld),
+        (b"", FieldSource.hydration),
+        (b'"model":"101CP-EU",', None),
+    ],
+)
+def test_cross_checks_labelled_model_and_keeps_mpn_separate(
+    jsonld_model: bytes, expected_source: FieldSource | None
+) -> None:
+    fixture = "pdp_live_sold_out"
+    page = load_fixture(fixture)
+    changed = page.replace(b'"model":"101CP",', jsonld_model + b'"mpn":"101CP-UK",', 1)
+    assert changed != page
+
+    record = parse_product(changed, _url(fixture), OBSERVED_AT)
+
+    assert record.attributes.get("model_number") == ("101CP" if expected_source else None)
+    assert record.field_sources.get("model_number") == expected_source
+    assert (("model_number", "source_mismatch") in _issue_pairs(record)) is (
+        expected_source is None
+    )
+    assert record.attributes["mpn"] == "101CP-UK"
+    assert record.field_sources["mpn"] == FieldSource.jsonld
+
+
+def test_captures_labelled_pack_quantity_without_using_the_title() -> None:
+    fixture = "pdp_live_first_party"
+    record = parse_product(load_fixture(fixture), _url(fixture), OBSERVED_AT)
+
+    assert "Pair" in (record.name or "")
+    assert record.attributes["pack_quantity"] == "1"
+
+
+def test_flags_a_title_and_was_price_that_disagree_with_page_markup() -> None:
+    fixture = "pdp_live_first_party_was_price"
+    page = load_fixture(fixture)
+    changed, count = re.subn(
+        rb'(<span\b[^>]*data-testid="was-price"[^>]*>).*?(</span>)',
+        rb"\g<1>Was 9.99\g<2>",
+        page,
+        flags=re.DOTALL,
+    )
+    assert count == 1
+    changed, count = re.subn(
+        rb'(<h1\b[^>]*data-testid="product-name"[^>]*>).*?(</h1>)',
+        rb"\g<1>Different title\g<2>",
+        changed,
+        flags=re.DOTALL,
+    )
+    assert count == 1
+
+    record = parse_product(changed, _url(fixture), OBSERVED_AT)
+
+    assert record.name != "Different title"
+    assert record.was_price == Decimal("8.74")
+    assert {field for field, code in _issue_pairs(record) if code == "source_mismatch"} == {
+        "name",
+        "was_price",
+    }
 
 
 @pytest.mark.parametrize(

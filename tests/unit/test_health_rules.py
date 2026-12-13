@@ -122,6 +122,22 @@ def test_product_failures_affect_observation_coverage_not_discovery_completion()
     assert results["observation_coverage"].metric == Decimal("90.00")
 
 
+def test_price_display_mismatch_blocks_without_a_baseline() -> None:
+    products = (
+        _product(),
+        _product(product_id=UUID(int=9), retailer_product_id="999", price_display_mismatch=True),
+    )
+
+    result = {item.name: item for item in evaluate_rules(_snapshot(products=products))}[
+        "price_display"
+    ]
+
+    assert result.blocking is True
+    assert result.status == "failed"
+    assert result.metric == Decimal("50.00")
+    assert result.details["mismatched_product_ids"] == ["999"]
+
+
 def test_plausibility_counts_anomalous_products_once_and_remains_advisory() -> None:
     product = _product(
         price=Decimal(0),

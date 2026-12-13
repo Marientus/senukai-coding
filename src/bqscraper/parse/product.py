@@ -25,6 +25,7 @@ from bqscraper.urls import product_id_from_url
 from bqscraper.values import is_valid_gtin, parse_money
 
 _CSS_AMOUNT = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d.,])")
+PRICE_DISPLAY_MISMATCH = "price_display_mismatch"
 
 
 class ProductParseError(ValueError):
@@ -73,30 +74,30 @@ def parse_product(
 
     selector = Selector(page_html)
     field_sources: dict[str, FieldSource] = {}
+    specs = _technical_specs(attributes)
+    displayed_name = _css_text(selector, '[data-testid="product-name"]', "name", issues)
     name = product.name if product is not None else None
     if name:
         field_sources["name"] = FieldSource.jsonld
-    else:
-        name = _css_text(selector, '[data-testid="product-name"]', "name", issues)
-        if name:
-            field_sources["name"] = FieldSource.css
+        if displayed_name and _comparison_text(name) != _comparison_text(displayed_name):
+            issues.append(_source_mismatch("name", name, displayed_name))
+    elif displayed_name:
+        name = displayed_name
+        field_sources["name"] = FieldSource.css
 
     brand = product.brand if product is not None else None
     if brand:
         field_sources["brand"] = FieldSource.jsonld
+        for label, value in specs:
+            if label == "brand" and _comparison_text(brand) != _comparison_text(value):
+                issues.append(_source_mismatch("brand", brand, value))
+                break
 
     description = product.description if product is not None else None
     if description:
         field_sources["description"] = FieldSource.jsonld
 
-    ean = product.gtin if product is not None else None
-    if ean is not None and not is_valid_gtin(ean):
-        issues.append(
-            _issue("ean", "invalid_ean", f"invalid source EAN/GTIN {ean!r}; clean field left null")
-        )
-        ean = None
-    if ean:
-        field_sources["ean"] = FieldSource.jsonld
+    ean = _barcode(product, attributes, field_sources, issues)
 
     category_path = _category_path(product, jsonld.breadcrumb)
     if category_path:
@@ -106,9 +107,9 @@ def parse_product(
     if image_url:
         field_sources["image_url"] = FieldSource.jsonld
 
-    product_attributes = product.attributes if product is not None else {}
-    if product_attributes:
+    if product is not None and product.attributes:
         field_sources["attributes"] = FieldSource.jsonld
+    product_attributes = _product_attributes(product, specs, field_sources, issues)
 
     offers = normalized.offers if normalized is not None else ()
     primary = normalized.primary if normalized is not None else None
@@ -146,6 +147,16 @@ def parse_product(
     if price is not None and price_source is not None:
         field_sources["price"] = price_source
         field_sources["currency"] = price_source
+        if price_source != FieldSource.css:
+            displayed = _css_amount(selector, '[data-testid="product-price"]', "price", [])
+            if displayed is not None and displayed != price:
+                issues.append(
+                    _issue(
+                        "price",
+                        PRICE_DISPLAY_MISMATCH,
+                        f"parsed {price} but the page displays {displayed}",
+                    )
+                )
 
     was_price = primary.was_price if primary is not None else None
     if was_price is not None:
@@ -154,10 +165,16 @@ def parse_product(
         was_price = _hydration_was_price(attributes, issues)
         if was_price is not None:
             field_sources["was_price"] = FieldSource.hydration
-    if was_price is None:
-        was_price = _css_amount(selector, '[data-testid="was-price"]', "was_price", issues)
-        if was_price is not None:
-            field_sources["was_price"] = FieldSource.css
+    displayed_was_price = _css_amount(selector, '[data-testid="was-price"]', "was_price", issues)
+    if was_price is None and displayed_was_price is not None:
+        was_price = displayed_was_price
+        field_sources["was_price"] = FieldSource.css
+    elif (
+        was_price is not None
+        and displayed_was_price is not None
+        and was_price != displayed_was_price
+    ):
+        issues.append(_source_mismatch("was_price", str(was_price), str(displayed_was_price)))
 
     if normalized is not None:
         promo_state = normalized.promo_state
@@ -231,6 +248,101 @@ def _category_path(product: JsonLdProduct | None, breadcrumb: tuple[str, ...]) -
     if product is not None and product.category:
         return (product.category,)
     return ()
+
+
+def _barcode(
+    product: JsonLdProduct | None,
+    attributes: Mapping[str, Any] | None,
+    field_sources: dict[str, FieldSource],
+    issues: list[ExtractionIssue],
+) -> str | None:
+    barcode = None
+    for value, source in (
+        (product.gtin if product is not None else None, FieldSource.jsonld),
+        (_text(attributes.get("ean")) if attributes is not None else None, FieldSource.hydration),
+    ):
+        if value is None:
+            continue
+        if not is_valid_gtin(value):
+            issues.append(
+                _issue("ean", "invalid_ean", f"{source.value} supplied invalid GTIN {value!r}")
+            )
+        elif barcode is None:
+            barcode = value
+            field_sources["ean"] = source
+        elif barcode.zfill(14) != value.zfill(14):
+            issues.append(_source_mismatch("ean", barcode, value))
+            del field_sources["ean"]
+            return None
+    return barcode
+
+
+def _technical_specs(attributes: Mapping[str, Any] | None) -> tuple[tuple[str, str], ...]:
+    specs = attributes.get("technicalSpecifications") if attributes is not None else None
+    if not isinstance(specs, list):
+        return ()
+    return tuple(
+        (_comparison_text(label), value)
+        for entry in specs
+        if isinstance(entry, Mapping)
+        and (label := _text(entry.get("name")))
+        and (value := _text(entry.get("value")))
+    )
+
+
+def _product_attributes(
+    product: JsonLdProduct | None,
+    specs: tuple[tuple[str, str], ...],
+    field_sources: dict[str, FieldSource],
+    issues: list[ExtractionIssue],
+) -> dict[str, str]:
+    jsonld = product.attributes if product is not None else {}
+    result = jsonld.copy()
+    for field, labels, explicit in (
+        (
+            "model_number",
+            {"model name/number", "model number", "model_number"},
+            product.model_number if product is not None else None,
+        ),
+        ("mpn", {"mpn", "manufacturer part number"}, product.mpn if product is not None else None),
+        ("pack_quantity", {"pack quantity", "pack_quantity"}, None),
+    ):
+        result.pop(field, None)
+        candidates = [(explicit, FieldSource.jsonld)] if explicit else []
+        candidates.extend(
+            (value, FieldSource.jsonld)
+            for label, value in jsonld.items()
+            if _comparison_text(label) in labels
+        )
+        candidates.extend(
+            (value, FieldSource.hydration) for label, value in specs if label in labels
+        )
+        candidates = [
+            (value, source)
+            for value, source in candidates
+            if _comparison_text(value) not in {"-", "n/a", "not applicable"}
+        ]
+        if not candidates:
+            continue
+        value, source = candidates[0]
+        other = next(
+            (text for text, _ in candidates if _comparison_text(text) != _comparison_text(value)),
+            None,
+        )
+        if other is not None:
+            issues.append(_source_mismatch(field, value, other))
+        else:
+            result[field] = value
+            field_sources[field] = source
+    return result
+
+
+def _comparison_text(value: str) -> str:
+    return " ".join(value.split()).casefold()
+
+
+def _source_mismatch(field: str, value: str, other: str) -> ExtractionIssue:
+    return _issue(field, "source_mismatch", f"page sources disagree: {value!r} vs {other!r}")
 
 
 def _css_text(
@@ -391,7 +503,6 @@ def _missing_field_issues(
                 "ean": None,
                 "category_path": None,
                 "image_url": None,
-                "attributes": None,
                 "offers": None,
             }
         )

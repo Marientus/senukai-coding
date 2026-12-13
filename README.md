@@ -36,7 +36,7 @@ After the cycle, the category moves to the back of the queue.
 
 ```powershell
 uv run python scripts\wap_loop.py                            # runs until Ctrl+C
-uv run python scripts\wap_loop.py --audit-model gpt-4o-mini  # with the advisory LLM audit
+uv run python scripts\wap_loop.py --audit-model gpt-6-luna   # with the advisory LLM audit
 uv run python scripts\wap_loop.py --once                     # a single cycle
 ```
 
@@ -56,17 +56,22 @@ only identical JSON-LD offers are deduplicated, and invalid EAN/GTIN values beco
 than being guessed or corrected. Raw HTML stays archived; normalization reasons and original
 invalid barcode values are stored in `run_product.error.extraction_issues`.
 
-Records still failing completeness, format, plausibility, or offer-key uniqueness checks are
-stored in `quarantined_product` with reasons. Parse/validation failures are quarantined too.
+Records still failing completeness, format, plausibility, price-display agreement, or offer-key
+uniqueness checks are stored in `quarantined_product` with reasons. Parse/validation failures are
+quarantined too.
 Publishing excludes these records, preserves their previous good version and freshness, and
 does not treat a quarantined product as absent from its category. A later successful publication
 in the same scope resolves its older quarantine entries.
 
-Brand is collected when the source provides it, but missing brand does not block a run. Whole-run
-checks still operate on the capture, and healthy products must cover at least the existing **97%
+Brand, barcode, model/MPN, and pack quantity are optional. The parser checks GTIN against both
+JSON-LD and embedded product data when available. It exports labelled model, manufacturer part
+number (MPN), and pack quantity under product `attributes`, preserving suffixes such as `-UK`
+without inferring a region. Conflicting identifiers are left unset; `source_consistency` reports
+disagreements without blocking otherwise usable offers.
+
+Whole-run checks still operate on the capture, and healthy products must cover at least the existing **97%
 observation-coverage minimum**; this is a project policy, not an industry-standard quarantine
-percentage. A rejected run stays staged even if individual records are healthy. Missing brands
-remain unknown.
+percentage. A rejected run stays staged even if individual records are healthy.
 
 Re-import a saved capture offline after changing the parser (this creates a new run and applies
 pending migrations; the old rejected run is not rewritten):
@@ -114,6 +119,56 @@ explicitly forward it for this one container command:
 ```sh
 docker compose run --rm -e OPENAI_API_KEY scraper llm-audit --run <accepted-run-uuid> --model <model-id>
 ```
+
+The same request extracts **title-derived suggestions** for the sampled products: brand, model
+number, size and pack quantity. For example, `Acme MX-2 brackets, 25 mm (Pack of 4)` can yield
+`{"brand":"Acme","model_number":"MX-2","size":"25 mm","pack_quantity":"Pack of 4"}`.
+The model should abstain when a title is ambiguous (e.g. "compatible with Acme" does not name
+the maker). An accepted value must be a whole-word span of that product's title (case-insensitive;
+the title's own text is exported). A size also needs a number and a unit, and a pack quantity
+needs a count. Anything else is stored as `rejected_title_suggestions`:
+`{field: {value, reason}}`, with reason `not_verbatim_title_span`, `size_without_unit` or
+`pack_without_count`. These checks verify wording and type, **not** that the model classified the
+value correctly. The scraped brand is sent as `listing_brand` because on marketplace listings it
+can name the seller; the model reads the maker from the title.
+
+Recommended model: `gpt-6-luna`. OpenAI lists `gpt-4o-mini` and `gpt-4.1-mini` as deprecated
+(shutdown 14 Jan 2027). Its reasoning tokens count toward `max_output_tokens`, hence the 25k cap
+(OpenAI's suggested starting reserve). A small hand-labelled check (one labeller, 20 products per
+sample, prompt `llm-audit-v7`):
+
+| Sample | Model | Wrong | Missed |
+|---|---|---|---|
+| Unseen gripper-rods run | `gpt-6-luna` | 0 | 1 |
+| Unseen gripper-rods run | `gpt-4.1-mini` | 1 | 0 |
+| Security/cables (used for prompt tuning) | `gpt-6-luna` | 0 | 0 |
+| Security/cables, first prompt (`v3`) | `gpt-4o-mini` | 0 | 16 |
+
+This is demo evidence, not a benchmark. Known limits: a count × length (`5 x 50m`) looks the
+same as a dimension (`100 x 150cm`), and suggestions are exported only when the whole audit
+completed.
+
+After publication, run `bqscraper report --run <run-uuid> --output <directory>`. If the latest
+audit completed, sampled published records in `products.jsonl` carry `llm_title_suggestions`
+alongside the source `product`, not inside it. An empty object means no suggestion was accepted;
+an absent key means no enrichment is exported for that record. `health.json` records the model,
+prompt version and any rejected fields. No extra API call, change to product history or automatic
+match is involved. The committed historical export predates this feature.
+
+If a finished run shows a missing product name or price, ask the LLM for a CSS selector using
+the saved pages. For a demo on the published historical run, use `--check-known` to compare
+the selector's results against saved prices:
+
+```powershell
+$run = 'd80f00a2-110b-470d-908d-c885372d3293'
+uv run --env-file .env bqscraper repair-parser --run $run --field price --model gpt-6-luna --archive-root data\raw\profile-run --check-known
+```
+
+Omit `--check-known` to look for possible extraction failures instead; a sold-out product
+with no price does not count. Use the archive root from the original import or crawl. The command
+sends selected page snippets to OpenAI and tests the suggestion locally on up to five archived
+pages. It never edits parser code or publishes. Review the matches and add a regression fixture
+before adopting a selector.
 
 The audit is advisory and never changes the rule gate. A model suspicion that rests only on a
 was-price the rules already validate (shown promotion, was-price above price, discount within the

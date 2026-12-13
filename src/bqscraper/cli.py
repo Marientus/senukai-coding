@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 from collections.abc import Sequence
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 from uuid import UUID
@@ -14,6 +15,7 @@ from bqscraper.db.origin_limiter import OriginRefusedError, clear_origin_refusal
 from bqscraper.health.llm import AuditConfig, run_llm_audit
 from bqscraper.health.openai_client import create_openai_client
 from bqscraper.health.rules import run_gate
+from bqscraper.parser_repair import REPAIR_FIELDS, ParserRepairError, propose_parser_repair
 from bqscraper.publish import publish_run
 from bqscraper.reparse import reparse_published_run
 from bqscraper.report import export_published_run
@@ -66,6 +68,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="OpenAI model supporting structured output",
     )
 
+    repair = commands.add_parser(
+        "repair-parser",
+        help="propose and validate a CSS selector against archived pages",
+    )
+    _add_database_url(repair)
+    repair.add_argument("--run", dest="run_id", type=UUID, required=True)
+    repair.add_argument("--field", choices=REPAIR_FIELDS, required=True)
+    repair.add_argument("--model", required=True, help="OpenAI model supporting structured output")
+    repair.add_argument("--archive-root", type=Path, default=Path("data/raw"))
+    repair.add_argument(
+        "--check-known",
+        action="store_true",
+        help="test against saved values instead of looking for extraction failures",
+    )
+
     publish = commands.add_parser("publish", help="publish a run accepted by the rule gate")
     _add_database_url(publish)
     publish.add_argument("--run", dest="run_id", type=UUID, required=True)
@@ -101,8 +118,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.database_url:
         parser.error("set DATABASE_URL or pass --database-url")
-    if args.command == "llm-audit" and not os.environ.get("OPENAI_API_KEY"):
-        parser.error("set OPENAI_API_KEY in the process environment to run an LLM audit")
+    if args.command in {"llm-audit", "repair-parser"} and not os.environ.get("OPENAI_API_KEY"):
+        parser.error("set OPENAI_API_KEY in the process environment to run this command")
 
     with psycopg.connect(args.database_url) as connection:
         if args.command == "migrate":
@@ -186,6 +203,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
             return 0 if audit_result.status == "complete" else 1
+        if args.command == "repair-parser":
+            try:
+                with create_openai_client() as client:
+                    repair_result = propose_parser_repair(
+                        connection,
+                        args.run_id,
+                        args.field,
+                        archive_root=args.archive_root,
+                        client=client,
+                        model=args.model,
+                        check_known=args.check_known,
+                    )
+            except ParserRepairError as exc:
+                print(json.dumps({"status": "error", "reason": str(exc)}, sort_keys=True))
+                return 1
+            print(json.dumps(asdict(repair_result), default=str, sort_keys=True))
+            return 0 if repair_result.status == "needs_human_review" else 1
         if args.command == "publish":
             publication_result = publish_run(connection, args.run_id)
             print(

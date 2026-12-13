@@ -18,7 +18,7 @@ Local run, as used for the delivered data:
 
 ```powershell
 docker compose up -d db
-.\scripts\import_and_audit.ps1 -ProfileDir data\raw\live-2500 -AuditModel gpt-4o-mini
+.\scripts\import_and_audit.ps1 -ProfileDir data\raw\live-2500 -AuditModel gpt-6-luna
 uv run bqscraper publish --run <accepted-run-uuid>
 uv run bqscraper report --run <published-run-uuid> --output data\runs
 ```
@@ -56,13 +56,18 @@ A site redesign shows up as data, not as a crash:
 Because raw pages are archived, a parser fix is re-run on saved pages (`import_and_audit.ps1`)
 instead of re-crawling.
 
+`repair-parser` proposes a CSS selector for a suspected extraction failure. For a healthy run,
+`--check-known` compares its matches with retained staging values. Pass the same `--archive-root`
+as the import or crawl (`--object-root` for the WAP loop). Review the output before changing
+and replaying the parser.
+
 ## Rough monthly cost (daily run, ~2,500 products)
 
 | Item | Basis | Rough cost |
 |---|---|---|
 | One small VM (2 vCPU, 8 GB) running Docker | list price, varies by provider | ~€20–70 |
 | Disk for raw pages | measured 305 MB per 2,509 pages → ~10 GB/month | < €1 |
-| LLM audit | measured ~3k input + 1.6k output tokens per run, gpt-4o-mini | < €0.10 |
+| LLM audit | measured ~3.6k input + ~4k output tokens per audit, gpt-6-luna ($0.10 / $0.50 per 1M) | < €0.10 |
 | **Total** | | **~€25–75** |
 
 The VM dominates. Managed PostgreSQL would add roughly the same again. Prices are indicative;

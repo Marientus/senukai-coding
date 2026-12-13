@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -11,6 +12,7 @@ import pytest
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
+from bqscraper.archive import archive_body
 from bqscraper.coordinator import CategorySeed, Coordinator, RunSpec
 from bqscraper.health.llm import (
     AuditConfig,
@@ -20,10 +22,13 @@ from bqscraper.health.llm import (
     LlmFinding,
     LlmSummaryFinding,
     LlmSummaryOutput,
+    TitleSuggestions,
     run_llm_audit,
 )
 from bqscraper.health.rules import REQUIRED_RULE_CHECKS, _load_baseline, run_gate
+from bqscraper.parser_repair import ParserRepairError, propose_parser_repair
 from bqscraper.publish import publish_run
+from bqscraper.report import export_published_run
 
 pytestmark = pytest.mark.db
 
@@ -34,9 +39,11 @@ _PRODUCT_URL = "https://www.diy.com/departments/widget/12345_BQ.prd"
 def _collected_run(
     connection: psycopg.Connection,
     *,
+    name: str = "Widget",
     price: Decimal = Decimal("12.50"),
     was_price: Decimal | None = None,
     promo_state: str = "no_promo",
+    error: dict[str, object] | None = None,
 ) -> UUID:
     retailer_id = uuid4()
     connection.execute(
@@ -75,11 +82,18 @@ def _collected_run(
         connection.execute(
             """
             INSERT INTO run_product (
-                retailer_id, run_date, run_id, product_id, outcome, content_hash
+                retailer_id, run_date, run_id, product_id, outcome, content_hash, error
             )
-            VALUES (%s, %s, %s, %s, 'ok', %s)
+            VALUES (%s, %s, %s, %s, 'ok', %s, %s)
             """,
-            (retailer_id, run.run_date, run.run_id, product_id, "a" * 64),
+            (
+                retailer_id,
+                run.run_date,
+                run.run_id,
+                product_id,
+                "a" * 64,
+                Jsonb(error) if error is not None else None,
+            ),
         )
         connection.execute(
             """
@@ -89,7 +103,7 @@ def _collected_run(
                 product_url, image_url, field_sources, content_hash
             )
             VALUES (
-                %s, %s, %s, %s, 'Widget', 'Brand', %s, 'GBP',
+                %s, %s, %s, %s, %s, 'Brand', %s, 'GBP',
                 %s, %s, ARRAY['Widgets'], 'B&Q', 'first_party', true,
                 %s, 'https://media.diy.com/is/image/12345', %s, %s
             )
@@ -99,6 +113,7 @@ def _collected_run(
                 run.run_date,
                 run.run_id,
                 product_id,
+                name,
                 price,
                 was_price,
                 promo_state,
@@ -175,6 +190,54 @@ def test_gate_rejects_a_blocking_completeness_failure(
         ).fetchone()[0]
         == "rejected"
     )
+
+
+def test_gate_rejects_a_price_that_disagrees_with_the_page_display(
+    postgres_connection: psycopg.Connection,
+) -> None:
+    run_id = _collected_run(
+        postgres_connection,
+        error={
+            "extraction_issues": [
+                {"field": "brand", "code": "missing_field", "detail": "absent"},
+                {"field": "price", "code": "price_display_mismatch", "detail": "12.50 vs 99"},
+            ]
+        },
+    )
+
+    result = run_gate(postgres_connection, run_id)
+
+    check = next(item for item in result.results if item.name == "price_display")
+    assert result.status == "failed"
+    assert check.status == "failed"
+    assert check.details["mismatched_product_ids"] == ["12345"]
+
+
+def test_source_disagreements_are_reported_without_blocking_a_usable_offer(
+    postgres_connection: psycopg.Connection,
+) -> None:
+    run_id = _collected_run(
+        postgres_connection,
+        error={
+            "extraction_issues": [
+                {"field": "ean", "code": "source_mismatch", "detail": "different valid GTINs"},
+                {"field": "name", "code": "source_mismatch", "detail": "different titles"},
+                {"field": "brand", "code": "missing_field", "detail": "absent"},
+            ]
+        },
+    )
+
+    result = run_gate(postgres_connection, run_id, quarantine_records=True)
+
+    check = next(item for item in result.results if item.name == "source_consistency")
+    assert result.status == "passed"
+    assert check.status == "warning"
+    assert check.details == {
+        "mismatches_by_field": {"ean": 1, "name": 1},
+        "mismatched_product_ids": ["12345"],
+    }
+    quality = next(item for item in result.results if item.name == "record_quality")
+    assert quality.details["quarantined_products"] == 0
 
 
 def test_gate_rejects_a_missing_required_check(
@@ -261,8 +324,9 @@ def test_missing_brand_does_not_block_quarantined_run(
 
 
 class _FakeResponses:
-    def __init__(self) -> None:
+    def __init__(self, title_suggestions: TitleSuggestions) -> None:
         self.request_count = 0
+        self.title_suggestions = title_suggestions
 
     def parse(
         self,
@@ -286,6 +350,7 @@ class _FakeResponses:
                         explanation="Check the observed price.",
                         evidence=[Evidence(field="price", quote=product["price"])],
                         confidence=0.8,
+                        title_suggestions=self.title_suggestions,
                     )
                     for product in products
                 ]
@@ -304,7 +369,7 @@ class _FakeResponses:
 
 class _FakeClient:
     def __init__(self) -> None:
-        self.responses = _FakeResponses()
+        self.responses = _FakeResponses(TitleSuggestions())
 
 
 class _RefusingResponses:
@@ -341,6 +406,7 @@ class _LiveRunPatternResponses:
                         explanation="Significant discount needs verification.",
                         evidence=[Evidence(field="was_price", quote=product["was_price"])],
                         confidence=0.7,
+                        title_suggestions=TitleSuggestions(),
                     )
                     for product in data
                 ]
@@ -550,6 +616,98 @@ def test_llm_advice_is_persisted_as_non_blocking_and_never_replaces_gate(
         "SELECT status, gate_check_execution_id FROM scrape_run WHERE id = %s",
         (run_id,),
     ).fetchone() == ("accepted", gate.execution_id)
+
+
+def test_export_adds_only_grounded_title_suggestions_beside_unchanged_source_data(
+    postgres_connection: psycopg.Connection, tmp_path: Path
+) -> None:
+    run_id = _collected_run(postgres_connection, name="Acme MX-2 brackets, 25 mm (Pack of 4)")
+    assert run_gate(postgres_connection, run_id).status == "passed"
+    publish_run(postgres_connection, run_id)
+    paths = export_published_run(postgres_connection, run_id, tmp_path)
+    before = json.loads(paths.products.read_text(encoding="utf-8"))
+    assert "llm_title_suggestions" not in before
+
+    responses = _FakeResponses(
+        TitleSuggestions(brand="Acme", model_number="MX-2", size="25 mm", pack_quantity="4-pack")
+    )
+    audit = run_llm_audit(
+        postgres_connection, run_id, client=SimpleNamespace(responses=responses), model="test-model"
+    )
+    assert audit.status == "complete"
+    export_published_run(postgres_connection, run_id, tmp_path)
+    after = json.loads(paths.products.read_text(encoding="utf-8"))
+    assert after.pop("llm_title_suggestions") == {
+        "brand": "Acme",
+        "model_number": "MX-2",
+        "size": "25 mm",
+    }
+    assert after == before
+    llm = json.loads(paths.health.read_text(encoding="utf-8"))["llm"]
+    finding = next(
+        item for item in llm["findings"] if item["name"] == f"product:{after['product_id']}"
+    )
+    assert finding["details"]["rejected_title_suggestions"] == {
+        "pack_quantity": {"value": "4-pack", "reason": "not_verbatim_title_span"}
+    }
+
+
+@pytest.mark.parametrize(
+    ("selector", "status", "value"),
+    [(".current-price", "needs_human_review", "12.5"), (".old-price", "rejected", "15.00")],
+)
+def test_parser_repair_checks_published_capture_against_saved_price(
+    postgres_connection: psycopg.Connection,
+    tmp_path: Path,
+    selector: str,
+    status: str,
+    value: str,
+) -> None:
+    run_id = _collected_run(postgres_connection)
+    ref = archive_body(
+        tmp_path, b'<span class="current-price">12.5</span><span class="old-price">15.00</span>'
+    ).object_ref
+    postgres_connection.execute(
+        "UPDATE run_product SET raw_object_ref = %s, http_status = 200 WHERE run_id = %s",
+        (ref, run_id),
+    )
+    postgres_connection.commit()
+    assert run_gate(postgres_connection, run_id).status == "passed"
+    publish_run(postgres_connection, run_id)
+
+    def suggest(**request: object) -> SimpleNamespace:
+        schema = request["text_format"]
+        return SimpleNamespace(output_parsed=schema(selector=selector, note="Candidate."))
+
+    client = SimpleNamespace(responses=SimpleNamespace(parse=suggest))
+    with pytest.raises(ParserRepairError, match="no archived pages.*--check-known"):
+        propose_parser_repair(
+            postgres_connection,
+            run_id,
+            "price",
+            archive_root=tmp_path,
+            client=client,
+            model="test-model",
+        )
+    result = propose_parser_repair(
+        postgres_connection,
+        run_id,
+        "price",
+        archive_root=tmp_path,
+        client=client,
+        model="test-model",
+        check_known=True,
+    )
+
+    assert result.status == status
+    assert result.samples == (
+        {"product_id": "12345", "url": _PRODUCT_URL, "value": value, "expected": "12.50"},
+    )
+    assert postgres_connection.execute(
+        "SELECT run.status, version.price FROM scrape_run AS run "
+        "JOIN product_version AS version ON version.run_id = run.id WHERE run.id = %s",
+        (run_id,),
+    ).fetchone() == ("published", Decimal("12.50"))
 
 
 def test_llm_refusal_is_persisted_without_exposing_provider_message(

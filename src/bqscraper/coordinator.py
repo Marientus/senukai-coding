@@ -16,6 +16,7 @@ from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
 
 from bqscraper.db.frontier import NewTask, enqueue_tasks_in_transaction
+from bqscraper.parse.offers import PRIMARY_OFFER_POLICY_VERSION
 from bqscraper.urls import canonicalize_url
 
 RunKind = Literal["scheduled", "manual", "canary", "reparse"]
@@ -81,7 +82,7 @@ class RunSpec:
     robots_hash: str
     context_key: str = "default"
     parser_version: str = "unknown"
-    offer_policy_version: int = 1
+    offer_policy_version: int = PRIMARY_OFFER_POLICY_VERSION
     hash_schema_version: int = 1
     source_run_id: UUID | None = None
 

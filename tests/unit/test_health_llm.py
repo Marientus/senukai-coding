@@ -20,6 +20,7 @@ from bqscraper.health.llm import (
     LlmFinding,
     LlmSummaryFinding,
     LlmSummaryOutput,
+    TitleSuggestions,
     _finding_status,
     _load_audit_products,
     _request,
@@ -65,7 +66,7 @@ def _product(
             "name": f"Product {index}",
             "category_path": list(categories),
             "price": price,
-            "brand": None,
+            "listing_brand": None,
         },
         is_new=is_new,
         major_price_change=major_price_change,
@@ -86,7 +87,84 @@ def _finding(product_id: str, *, quote: str = "10.00") -> LlmFinding:
         explanation="Price may be inconsistent.",
         evidence=[Evidence(field="price", quote=quote)],
         confidence=0.8,
+        title_suggestions=TitleSuggestions(),
     )
+
+
+def test_title_suggestions_require_whole_spans_from_the_same_title() -> None:
+    suggestions = TitleSuggestions(
+        brand="Acme",
+        model_number="X1",
+        size="2.5 cm",
+        pack_quantity="Pack of 4",
+    )
+    accepted, rejected = suggestions.grounded("Acme X100 spacers, 25 mm (Pack of 4)")
+
+    assert accepted == {"brand": "Acme", "pack_quantity": "Pack of 4"}
+    assert rejected == {
+        "model_number": {"value": "X1", "reason": "not_verbatim_title_span"},
+        "size": {"value": "2.5 cm", "reason": "not_verbatim_title_span"},
+    }
+
+
+def test_title_suggestion_case_mismatch_exports_the_titles_own_text() -> None:
+    accepted, rejected = TitleSuggestions(brand="Kenable", model_number="X100").grounded(
+        "kenable X1000 CCTV lead, 15m"
+    )
+
+    assert accepted == {"brand": "kenable"}
+    assert rejected == {"model_number": {"value": "X100", "reason": "not_verbatim_title_span"}}
+
+
+@pytest.mark.parametrize(
+    ("title", "suggestions", "accepted", "reasons"),
+    [
+        (
+            "Acme 1080p camera, 10-Year sensor",
+            TitleSuggestions(size="10-Year"),
+            {},
+            {"size": "size_without_unit"},
+        ),
+        ("Acme 1080p camera", TitleSuggestions(size="1080p"), {}, {"size": "size_without_unit"}),
+        ("Acme 16 in 1 scale", TitleSuggestions(size="16 in 1"), {}, {"size": "size_without_unit"}),
+        (
+            "Alarm Kit with 2 smoke alarms",
+            TitleSuggestions(pack_quantity="Kit"),
+            {},
+            {"pack_quantity": "pack_without_count"},
+        ),
+        (
+            "50m (164 ft) cable, Twin Pack",
+            TitleSuggestions(size="50m (164 ft)", pack_quantity="Twin Pack"),
+            {"size": "50m (164 ft)", "pack_quantity": "Twin Pack"},
+            {},
+        ),
+        (
+            "5.5 x 2.1mm DC plug",
+            TitleSuggestions(size="5.5 x 2.1mm"),
+            {"size": "5.5 x 2.1mm"},
+            {},
+        ),
+    ],
+)
+def test_size_needs_a_unit_and_pack_quantity_needs_a_count(
+    title: str,
+    suggestions: TitleSuggestions,
+    accepted: dict[str, str],
+    reasons: dict[str, str],
+) -> None:
+    got_accepted, got_rejected = suggestions.grounded(title)
+
+    assert got_accepted == accepted
+    assert {field: item["reason"] for field, item in got_rejected.items()} == reasons
+
+
+def test_missing_title_cannot_substantiate_a_suggestion() -> None:
+    assert TitleSuggestions(brand="Acme").grounded(None) == (
+        {},
+        {"brand": {"value": "Acme", "reason": "not_verbatim_title_span"}},
+    )
+    assert TitleSuggestions().grounded("Generic spacers") == ({}, {})
 
 
 def test_sample_prioritizes_new_then_changed_then_rule_warning() -> None:
@@ -231,13 +309,15 @@ def test_evidence_tolerates_rendering_differences_but_not_added_text() -> None:
             Evidence(field="name", quote="Product  1"),
             Evidence(field="category_path", quote='["Power Tools","Drills"]'),
             Evidence(field="category_path", quote="Power Tools / Drills"),
-            Evidence(field="brand", quote="null"),
+            Evidence(field="listing_brand", quote="null"),
         ],
         fields,
     )
 
-    with pytest.raises(InvalidLlmResponseError, match="evidence_quote_not_in_supplied_field:brand"):
-        _validate_evidence([Evidence(field="brand", quote="Acme")], fields)
+    with pytest.raises(
+        InvalidLlmResponseError, match="evidence_quote_not_in_supplied_field:listing_brand"
+    ):
+        _validate_evidence([Evidence(field="listing_brand", quote="Acme")], fields)
     with pytest.raises(InvalidLlmResponseError, match="evidence_quote_not_in_supplied_field:price"):
         _validate_evidence([Evidence(field="price", quote="£10.00")], fields)
     with pytest.raises(InvalidLlmResponseError, match="evidence_quote_not_in_supplied_field"):
@@ -254,6 +334,7 @@ def test_suspicious_product_and_summary_findings_need_evidence() -> None:
                     explanation="Potential issue.",
                     evidence=[],
                     confidence=0.5,
+                    title_suggestions=TitleSuggestions(),
                 )
             ]
         )
@@ -375,6 +456,7 @@ def test_discount_suspicion_is_passed_only_when_rules_already_validate_it(
         explanation="Significant discount needs verification.",
         evidence=[Evidence(field=field, quote=str(product.fields[field])) for field in cited],
         confidence=0.7,
+        title_suggestions=TitleSuggestions(),
     )
 
     assert _finding_status(finding, product) == expected

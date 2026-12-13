@@ -88,9 +88,15 @@ an `offers` list (8). Each `Offer` is one **seller × channel**:
 * Keep each JSON-LD seller × channel row. Hydration enriches a matching seller's ID, offer ID and
   marketplace pricing; it does not collapse channel rows. A missing store is recorded as `none`,
   separate from a known branch code. Aggregate `lowPrice` is never assigned to an offer.
-* Primary-offer policy v1 selects a home-delivery offer when present; otherwise it selects an
-  available offer, then falls back to the full stable offer ordering. Within the selected set,
-  prefer known available status, then the lowest priced offer, then its stable offer key.
+* Primary-offer policy v2 first narrows offers to the page's featured seller (hydration
+  `sellerName`), because that is the price a shopper sees; other sellers remain in `offers`. It then
+  selects a home-delivery offer when present; otherwise an available offer, then the full stable
+  offer ordering. Within the selected set, prefer known available status, then the lowest priced
+  offer, then its stable offer key. v1 skipped the featured-seller step; replaying the
+  2,509-page archive showed 81 multi-seller pages (3.2%) where v1's cheapest seller differed from
+  the displayed price, and 0 under v2.
+* The parser cross-checks the structured price against the displayed `product-price` element and
+  records `price_display_mismatch`; the blocking `price_display` gate check fails above 1%.
 * Product availability is `true` when any offer is in stock/limited/preorder, `false` only when all
   offer states are known negative, and `null` when the evidence is incomplete. A missing price on a
   sold-out offer remains `null`, not zero.

@@ -68,6 +68,25 @@ def test_primary_prefers_home_delivery_and_availability_uses_all_offers() -> Non
     assert result.is_available is True
 
 
+def test_primary_is_the_featured_seller_not_the_cheapest_marketplace_offer() -> None:
+    product, attributes = _inputs("pdp_live_aggregateoffer_multi_seller")
+    assert attributes is not None
+    priced = [offer for offer in product.offers if offer.price is not None]
+    cheapest = min(priced, key=lambda offer: offer.price or Decimal(0))
+    featured = max(priced, key=lambda offer: offer.price or Decimal(0))
+    assert featured.price != cheapest.price
+
+    result = normalize_offers(
+        product, {**attributes, "sellerName": featured.seller_name}, OBSERVED_AT
+    )
+
+    assert result.primary is not None
+    assert result.primary.seller_name == featured.seller_name
+    assert result.primary.price == featured.price
+    assert result.primary.channel == Channel.home_delivery
+    assert len(result.offers) == 12
+
+
 def test_primary_falls_back_to_available_offer_without_home_delivery() -> None:
     product, attributes = _inputs("pdp_live_first_party")
     click_and_collect, in_store = product.offers[:2]

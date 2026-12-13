@@ -35,6 +35,8 @@ keyed by retailer.
    Most reliable, but regional versions (UK vs. Lithuania: plug, packaging, bundle) can have
    different barcodes.
 2. **Brand + manufacturer model number (MPN)** — for products without a shared barcode.
+   Keep manufacturer suffixes and compare explicit variant evidence; a UK storefront is not
+   evidence that a product is the UK model.
 3. **Title and attributes** (size, pack quantity, power…) — fuzzy or embedding similarity to
    propose candidates, confirmed by a person.
 

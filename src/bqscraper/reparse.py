@@ -19,6 +19,7 @@ from bqscraper.db.frontier import NewTask, enqueue_tasks_in_transaction
 from bqscraper.fetch import FetchResult, FixtureFetcher
 from bqscraper.health.rules import GateResult, run_gate
 from bqscraper.models import ProductRecord
+from bqscraper.parse.offers import PRIMARY_OFFER_POLICY_VERSION
 from bqscraper.parse.product import parse_product
 from bqscraper.publish import PublicationResult, publish_run
 from bqscraper.refusals import is_refusal
@@ -92,7 +93,7 @@ def reparse_published_run(
         robots_hash=source["robots_hash"],
         context_key=source["context_key"],
         parser_version=f"bqscraper-{__version__}",
-        offer_policy_version=source["offer_policy_version"],
+        offer_policy_version=PRIMARY_OFFER_POLICY_VERSION,
         hash_schema_version=source["hash_schema_version"],
         source_run_id=source_run_id,
     )

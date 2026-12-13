@@ -47,6 +47,8 @@ class JsonLdProduct:
     attributes: dict[str, str]
     offer_shape: OfferShape
     offers: tuple[JsonLdOffer, ...]
+    model_number: str | None = None
+    mpn: str | None = None
 
 
 @dataclass(frozen=True)
@@ -110,6 +112,8 @@ def _product(node: dict[str, Any], issues: list[ExtractionIssue]) -> JsonLdProdu
         attributes=_attributes(node),
         offer_shape=shape,
         offers=tuple(_offer(o, i, issues) for i, o in enumerate(raw_offers)),
+        model_number=_text(_scalar(node.get("model"))),
+        mpn=_text(_scalar(node.get("mpn"))),
     )
 
 

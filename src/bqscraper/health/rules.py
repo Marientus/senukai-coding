@@ -54,6 +54,7 @@ class RuleThresholds:
     max_fill_drift_pp: Decimal = Decimal("10")
     max_invalid_type_pct: Decimal = Decimal("1")
     max_price_anomaly_pct: Decimal = Decimal("1")
+    max_price_display_mismatch_pct: Decimal = Decimal("1")
     min_discovery_reconciliation_pct: Decimal = Decimal("98")
     max_discovery_reconciliation_pct: Decimal = Decimal("102")
     min_observation_coverage_pct: Decimal = Decimal("97")
@@ -78,6 +79,7 @@ class RuleThresholds:
             "max_fill_drift_pp",
             "max_invalid_type_pct",
             "max_price_anomaly_pct",
+            "max_price_display_mismatch_pct",
             "min_discovery_reconciliation_pct",
             "min_observation_coverage_pct",
             "max_volume_drift_pct",
@@ -119,6 +121,8 @@ class ProductFacts:
     image_url: str | None
     field_sources: Mapping[str, str]
     content_hash: str | None
+    price_display_mismatch: bool = False
+    source_mismatches: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -173,6 +177,8 @@ def evaluate_rules(
             _check_fill_drift,
             _check_type_format,
             _check_plausibility,
+            _check_price_display,
+            _check_source_consistency,
             _check_offer_uniqueness,
             _check_discovery_complete,
             _check_discovery_reconciliation,
@@ -193,6 +199,8 @@ REQUIRED_RULE_CHECKS = (
     "fill_rate_drift",
     "type_format",
     "plausibility",
+    "price_display",
+    "source_consistency",
     "offer_uniqueness",
     "discovery_complete",
     "discovery_reconciliation",
@@ -529,7 +537,11 @@ def _load_current_products(
                observation.promo_label, observation.category_path, observation.seller_name,
                observation.seller_type, observation.offers, observation.is_available,
                observation.product_url, observation.image_url, observation.field_sources,
-               observation.content_hash
+               observation.content_hash,
+               COALESCE(ledger.error -> 'extraction_issues', '[]'::jsonb)
+                   @> '[{"code": "price_display_mismatch"}]'::jsonb,
+               jsonb_path_query_array(COALESCE(ledger.error, '{}'::jsonb),
+                   '$.extraction_issues[*] ? (@.code == "source_mismatch").field')
         FROM product_ids
         JOIN product ON product.id = product_ids.product_id
         LEFT JOIN run_product AS ledger
@@ -621,7 +633,8 @@ def _load_baseline(
                COALESCE(current_version.product_url, resolved_version.product_url),
                COALESCE(current_version.image_url, resolved_version.image_url),
                COALESCE(current_version.field_sources, resolved_version.field_sources),
-               COALESCE(current_version.content_hash, resolved_version.content_hash)
+               COALESCE(current_version.content_hash, resolved_version.content_hash),
+               false, '[]'::jsonb
         FROM product_ids
         JOIN product ON product.id = product_ids.product_id
         LEFT JOIN run_product AS ledger
@@ -692,6 +705,8 @@ def _product_from_row(row: tuple[Any, ...]) -> ProductFacts:
         image_url=row[17],
         field_sources={str(key): str(value) for key, value in _mapping(field_sources).items()},
         content_hash=row[19],
+        price_display_mismatch=bool(row[20]),
+        source_mismatches=tuple(row[21]),
     )
 
 
@@ -901,6 +916,46 @@ def _check_plausibility(
     )
 
 
+def _check_price_display(
+    snapshot: RuleSnapshot,
+    thresholds: RuleThresholds,
+) -> CheckResult:
+    mismatched = sorted(
+        product.retailer_product_id
+        for product in snapshot.products
+        if product.price_display_mismatch
+    )
+    metric = _percent(len(mismatched), len(snapshot.products)) or Decimal(0)
+    return CheckResult(
+        "price_display",
+        True,
+        "failed" if metric > thresholds.max_price_display_mismatch_pct else "passed",
+        metric,
+        thresholds.max_price_display_mismatch_pct,
+        {"mismatched_products": len(mismatched), "mismatched_product_ids": mismatched[:20]},
+    )
+
+
+def _check_source_consistency(
+    snapshot: RuleSnapshot,
+    _thresholds: RuleThresholds,
+) -> CheckResult:
+    mismatched: list[str] = []
+    by_field: Counter[str] = Counter()
+    for product in snapshot.products:
+        if product.source_mismatches:
+            mismatched.append(product.retailer_product_id)
+            by_field.update(set(product.source_mismatches))
+    return CheckResult(
+        "source_consistency",
+        False,
+        "warning" if mismatched else "passed",
+        Decimal(len(mismatched)),
+        None,
+        {"mismatches_by_field": dict(by_field), "mismatched_product_ids": sorted(mismatched)[:20]},
+    )
+
+
 def _check_offer_uniqueness(
     snapshot: RuleSnapshot,
     _thresholds: RuleThresholds,
@@ -935,6 +990,7 @@ _RECORD_CHECKS = (
     _check_completeness,
     _check_type_format,
     _check_plausibility,
+    _check_price_display,
     _check_offer_uniqueness,
 )
 

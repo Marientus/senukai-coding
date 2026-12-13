@@ -16,7 +16,7 @@ progress (with its finished stages) live in <state-dir>/state.json, so a restart
 interrupted stage rather than repeating it.
 
     uv run python scripts/wap_loop.py
-    uv run python scripts/wap_loop.py --audit-model gpt-4o-mini
+    uv run python scripts/wap_loop.py --audit-model gpt-6-luna
     uv run python scripts/wap_loop.py --once          # a single cycle, then exit
 """
 

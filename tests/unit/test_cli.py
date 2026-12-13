@@ -159,6 +159,30 @@ def test_cli_exposes_bounded_llm_audit_command() -> None:
     assert args.model == "test-model"
 
 
+def test_cli_exposes_archived_parser_repair() -> None:
+    args = cli.build_parser().parse_args(
+        [
+            "repair-parser",
+            "--run",
+            str(UUID(int=10)),
+            "--field",
+            "price",
+            "--model",
+            "test-model",
+            "--archive-root",
+            "archive",
+            "--check-known",
+        ]
+    )
+
+    assert args.command == "repair-parser"
+    assert args.run_id == UUID(int=10)
+    assert args.field == "price"
+    assert args.model == "test-model"
+    assert args.archive_root == Path("archive")
+    assert args.check_known
+
+
 def test_cli_requires_database_url_from_flag_or_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -15,7 +15,13 @@
    - "Healthy" = fields needed for price comparison; brand optional because most marketplace
      listings have none (checked against the raw pages).
    - Per-record quarantine vs. whole-run checks; drift against the last run.
-   - LLM audit: advisory, evidence must quote the data.
+   - Price cross-check: the parsed price must match the price displayed on the same page. Works on
+     the first run, with no baseline. Replaying the archive found 81 multi-seller pages (3.2%)
+     where we reported the cheapest seller, not the featured seller shoppers see; switched to the
+     featured seller (all sellers still stored) and the mismatch dropped to 0.
+   - LLM audit: advisory. Show a title-derived size or model suggestion beside its source product;
+     the quote can be verified without treating the suggestion as a fact. Mention the labelled
+     check (unseen sample: 0 wrong, 1 missed with `gpt-6-luna`) and why code validates the output.
 6. **Ops (2 min)** — Docker, daily job, monitoring, site-change detection, rough cost.
 7. **Scale and matching (3 min)** — 1M+/day, second site adapter, barcode → model → title
    matching with review.
